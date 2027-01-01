@@ -30,6 +30,22 @@ class Batcher:
     async def _work(self) -> None:
         # The only place that calls the model, so calls never overlap.
         while True:
-            image, future = await self.queue.get()
-            [answer] = await asyncio.to_thread(self.predict_batch, [image])
-            future.set_result(answer)
+            batch = await self._next_batch()
+            images = [image for image, _ in batch]
+            answers = await asyncio.to_thread(self.predict_batch, images)
+            # Answers come back in input order, so each one meets its own future.
+            for (_, future), answer in zip(batch, answers):
+                future.set_result(answer)
+
+    async def _next_batch(self) -> list:
+        """Collect requests until the batch is full or the time limit passes."""
+        batch = [await self.queue.get()]  # with no requests, wait here
+        # Fixed once, so later requests can't keep extending it.
+        deadline = asyncio.get_running_loop().time() + self.max_wait
+        try:
+            async with asyncio.timeout_at(deadline):
+                while len(batch) < self.max_batch:
+                    batch.append(await self.queue.get())
+        except TimeoutError:
+            pass  # run what has arrived
+        return batch
