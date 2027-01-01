@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app import model
+from app import main, model
 from app.main import MAX_BYTES, app
 
 PHOTO = Path(__file__).parent / "fixtures" / "cardboard.jpg"  # from TrashNet's test split
@@ -133,3 +133,39 @@ def test_other_requests_are_answered_while_the_model_runs(monkeypatch):
 
 def test_serial_mode_runs_one_model_call_at_a_time(monkeypatch):
     assert run_slow(monkeypatch, asyncio.Lock(), 3) == 1
+
+
+class StubBusy(Exception):
+    pass
+
+
+class StubBatcher:
+    """Stands in for app/batcher.py, to test only how the API uses it."""
+
+    def __init__(self, predict_batch, **settings):
+        self.settings, self.calls, self.full = settings, [], False
+
+    async def start(self):
+        self.calls.append("start")
+
+    async def stop(self):
+        self.calls.append("stop")
+
+    async def submit(self, image):
+        if self.full:
+            raise StubBusy
+        return ("glass", 0.9)
+
+
+def test_batching_mode_uses_the_batcher_and_says_busy(monkeypatch):
+    monkeypatch.setattr(main, "MODE", "batching")
+    monkeypatch.setattr(main, "Batcher", StubBatcher, raising=False)
+    monkeypatch.setattr(main, "Busy", StubBusy, raising=False)
+    with TestClient(app) as c:
+        batcher = app.state.batcher
+        assert batcher.settings == {"max_batch": 8, "max_wait_ms": 5, "max_queue": 64}
+        assert c.get("/health").json()["mode"] == "batching"
+        assert post(c, PHOTO.read_bytes()).json() == {"label": "glass", "confidence": 0.9}
+        batcher.full = True
+        assert post(c, PHOTO.read_bytes()).status_code == 503
+    assert batcher.calls == ["start", "stop"]

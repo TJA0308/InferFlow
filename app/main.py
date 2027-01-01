@@ -22,10 +22,19 @@ TOO_BIG = f"The file is larger than {MAX_BYTES // 1024 // 1024} MB."
 #   INFERFLOW_TORCH_THREADS  CPU threads that one model call may use
 #   INFERFLOW_MODE           "concurrent": model calls overlap and compete for cores
 #                            "serial": one model call at a time
+#                            "batching": requests share model calls (app/batcher.py)
+#   INFERFLOW_MAX_BATCH      batching only: most photos in one model call
+#   INFERFLOW_MAX_WAIT_MS    batching only: longest wait for a batch to fill
+#   INFERFLOW_MAX_QUEUE      batching only: requests that may wait before "busy"
 TORCH_THREADS = int(os.environ.get("INFERFLOW_TORCH_THREADS", "4"))
 MODE = os.environ.get("INFERFLOW_MODE", "concurrent")
-if MODE not in ("concurrent", "serial"):
-    raise ValueError(f"INFERFLOW_MODE must be concurrent or serial, not {MODE!r}")
+MAX_BATCH = int(os.environ.get("INFERFLOW_MAX_BATCH", "8"))
+MAX_WAIT_MS = float(os.environ.get("INFERFLOW_MAX_WAIT_MS", "5"))
+MAX_QUEUE = int(os.environ.get("INFERFLOW_MAX_QUEUE", "64"))
+if MODE not in ("concurrent", "serial", "batching"):
+    raise ValueError(f"INFERFLOW_MODE must be concurrent, serial or batching, not {MODE!r}")
+if MODE == "batching":
+    from app.batcher import Batcher, Busy
 
 
 class Prediction(BaseModel):
@@ -39,7 +48,18 @@ async def lifespan(app: FastAPI):
     torch.set_num_threads(TORCH_THREADS)
     app.state.classifier = Classifier(WEIGHTS)
     app.state.turn = asyncio.Lock() if MODE == "serial" else contextlib.nullcontext()
+    if MODE != "batching":
+        yield
+        return
+    app.state.batcher = Batcher(
+        app.state.classifier.predict_batch,
+        max_batch=MAX_BATCH,
+        max_wait_ms=MAX_WAIT_MS,
+        max_queue=MAX_QUEUE,
+    )
+    await app.state.batcher.start()
     yield
+    await app.state.batcher.stop()
 
 
 app = FastAPI(title="InferFlow", lifespan=lifespan)
@@ -72,6 +92,12 @@ async def predict(file: UploadFile, request: Request) -> Prediction:
         image = await asyncio.to_thread(classifier.preprocess, photo)
     except BadImage as error:
         raise HTTPException(400, str(error)) from error
+    if MODE == "batching":
+        try:
+            label, confidence = await request.app.state.batcher.submit(image)
+        except Busy as error:
+            raise HTTPException(503, "The server is busy. Try again shortly.") from error
+        return Prediction(label=label, confidence=confidence)
     async with request.app.state.turn:
         [(label, confidence)] = await asyncio.to_thread(classifier.predict_batch, [image])
     return Prediction(label=label, confidence=confidence)
