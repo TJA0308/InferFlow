@@ -32,7 +32,15 @@ class Batcher:
         while True:
             batch = await self._next_batch()
             images = [image for image, _ in batch]
-            answers = await asyncio.to_thread(self.predict_batch, images)
+            try:
+                answers = await asyncio.to_thread(self.predict_batch, images)
+                if len(answers) != len(batch):
+                    raise ValueError("The model returned the wrong number of answers")
+            except Exception as error:
+                # Tell every caller, then carry on with the next batch.
+                for _, future in batch:
+                    future.set_exception(error)
+                continue
             # Answers come back in input order, so each one meets its own future.
             for (_, future), answer in zip(batch, answers):
                 future.set_result(answer)
