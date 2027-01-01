@@ -20,16 +20,12 @@ from pathlib import Path
 import numpy as np
 import torch
 import torchvision
-from PIL import Image, ImageOps
+from PIL import Image
 from torch import nn
-from torchvision import models
 
+from app.model import ARCHS, Classifier, to_rgb
 from train import data
 
-ARCHS = {
-    "small": (models.mobilenet_v3_small, models.MobileNet_V3_Small_Weights.IMAGENET1K_V1),
-    "large": (models.mobilenet_v3_large, models.MobileNet_V3_Large_Weights.IMAGENET1K_V2),
-}
 # Photos at least this similar are treated as possibly the same object. Chosen by
 # looking at pairs: above ~0.84 most show the same object, near 0.80 most don't.
 GROUP_THRESHOLD = 0.82
@@ -37,11 +33,6 @@ WEIGHT_DECAYS = [0.0, 0.01, 0.1, 0.3, 1.0, 3.0]
 MAX_EPOCHS = 200
 PATIENCE = 20
 BATCH = 64
-
-
-def read_image(path: Path) -> Image.Image:
-    # Phones store rotation as metadata; apply it so photos aren't sideways.
-    return ImageOps.exif_transpose(Image.open(path)).convert("RGB")
 
 
 @torch.inference_mode()
@@ -54,7 +45,7 @@ def backbone_features(model, transform, paths, flip=False):
     model.eval()
     pooled, penultimate = [], []
     for start in range(0, len(paths), BATCH):
-        x = torch.stack([transform(read_image(p)) for p in paths[start : start + BATCH]])
+        x = torch.stack([transform(to_rgb(Image.open(p))) for p in paths[start : start + BATCH]])
         if flip:
             x = x.flip(-1)
         p = model.avgpool(model.features(x)).flatten(1)
@@ -192,14 +183,6 @@ def train(args) -> None:
     print(f"\nSaved {args.weights} and {args.out}/")
 
 
-def load_model(path: Path):
-    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    build, weights = ARCHS[checkpoint["arch"]]
-    model = build(num_classes=len(checkpoint["classes"]))
-    model.load_state_dict(checkpoint["state_dict"])
-    return model.eval(), weights.transforms()
-
-
 def score_own_photos(args) -> None:
     """Score photos stored as own_photos/<class>/<anything>.jpg."""
     found = [
@@ -215,10 +198,10 @@ def score_own_photos(args) -> None:
         print(f"Skipped {everything - len(found)} files: only .jpg and .png files inside "
               "a class folder count (convert iPhone .heic photos first)")
     paths, truth = zip(*found)
-    model, transform = load_model(args.weights)
-    _, x = backbone_features(model, transform, paths)
+    classifier = Classifier(args.weights)
+    _, x = backbone_features(classifier.network, classifier.transform, paths)
     with torch.inference_mode():
-        confidence, predicted = model.classifier[-1](x).softmax(1).max(1)
+        confidence, predicted = classifier.network.classifier[-1](x).softmax(1).max(1)
     for path, t, p, c in zip(paths, truth, predicted.tolist(), confidence.tolist()):
         mark = "ok   " if t == p else "WRONG"
         print(f"{mark} {path.parent.name}/{path.name}: {data.CLASSES[p]} ({c:.0%})")

@@ -3,8 +3,9 @@ import torch
 from PIL import Image
 from torchvision import models
 
+from app.model import Classifier
 from train import data
-from train.train import backbone_features, confusion_matrix, load_model, summarize
+from train.train import backbone_features, confusion_matrix, summarize
 
 
 def test_confusion_matrix_rows_are_true_classes():
@@ -26,11 +27,12 @@ def test_saved_model_gives_the_same_answers(tmp_path):
     noise = np.random.default_rng(0).integers(0, 256, (300, 400, 3), dtype=np.uint8)
     Image.fromarray(noise).save(tmp_path / "photo.png")
 
-    loaded, transform = load_model(tmp_path / "m.pt")
-    x = transform(Image.open(tmp_path / "photo.png")).unsqueeze(0)
+    classifier = Classifier(tmp_path / "m.pt")
+    loaded = classifier.network
+    x = classifier.preprocess((tmp_path / "photo.png").read_bytes()).unsqueeze(0)
     with torch.inference_mode():
         assert torch.equal(loaded(x), model(x))
         # Training feeds the last layer cached features; serving runs the whole
         # network. Both must lead to the same output.
-        _, features = backbone_features(loaded, transform, [tmp_path / "photo.png"])
+        _, features = backbone_features(loaded, classifier.transform, [tmp_path / "photo.png"])
         assert torch.allclose(loaded.classifier[-1](features), loaded(x), atol=1e-5)

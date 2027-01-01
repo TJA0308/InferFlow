@@ -12,8 +12,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from app.model import ARCHS
 from train import data
-from train.train import ARCHS, GROUP_THRESHOLD, backbone_features, train_head
+from train.train import GROUP_THRESHOLD, backbone_features, train_head
 
 SEEDS = range(8)
 WEIGHT_DECAY = 1.0

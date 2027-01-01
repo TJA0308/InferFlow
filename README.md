@@ -1,7 +1,7 @@
 # InferFlow
 
 Classifies a photo of a piece of trash into one of six classes, served through a
-request batcher. The model is done; the API, load test and batcher come next.
+request batcher. The model and API are done; the load test and batcher come next.
 
 ## Model
 
@@ -39,12 +39,24 @@ everyday photos. There is no compost class. The classes are materials, not bins:
 foil and cans are both "metal", and plastics aren't split by number, though many
 recycling programs treat them differently.
 
+## API
+
+`POST /predict` takes a JPEG, PNG or WebP photo of up to 10 MB in a form field
+named `file`:
+
+    curl -F file=@tests/fixtures/cardboard.jpg http://127.0.0.1:8000/predict
+    {"label":"cardboard","confidence":0.609}
+
+On Windows PowerShell, type `curl.exe` instead of `curl`. Unreadable files get a
+400 error and oversized ones a 413.
+
 ## Run it
 
     python -m venv .venv            # then activate it
     pip install -r requirements.txt
     python -m pytest
-    python -m train.train           # downloads the data, trains, scores the test set
+    python -m uvicorn app.main:app  # starts the API; /docs has a try-it page
+    python -m train.train           # optional: downloads the data, trains, scores the test set
 
 To score your own photos, sort them into `own_photos/<class>/` as .jpg or .png
 (the folder is ignored by git), then run:
