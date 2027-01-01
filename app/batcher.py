@@ -12,7 +12,7 @@ class Batcher:
         self.predict_batch = predict_batch
         self.max_batch = max_batch
         self.max_wait = max_wait_ms / 1000
-        self.queue = asyncio.Queue()
+        self.queue = asyncio.Queue(maxsize=max_queue)
 
     async def start(self) -> None:
         self.worker = asyncio.create_task(self._work())
@@ -24,7 +24,10 @@ class Batcher:
     async def submit(self, image):
         """Wait for this image's own answer."""
         future = asyncio.get_running_loop().create_future()
-        await self.queue.put((image, future))
+        try:
+            self.queue.put_nowait((image, future))  # fails at once instead of waiting
+        except asyncio.QueueFull:
+            raise Busy from None
         return await future
 
     async def _work(self) -> None:
