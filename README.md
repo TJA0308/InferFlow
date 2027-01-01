@@ -1,0 +1,52 @@
+# InferFlow
+
+Classifies a photo of a piece of trash into one of six classes, served through a
+request batcher. The model is done; the API, load test and batcher come next.
+
+## Model
+
+MobileNetV3-Large pretrained on ImageNet, with only its last layer retrained on
+[TrashNet](https://github.com/garythung/trashnet) (2,527 photos, MIT license).
+
+**Test accuracy: 83.8%** (316 of 377 photos). Details are in
+[`results/model/metrics.json`](results/model/metrics.json) and the
+[confusion matrix](results/model/confusion_matrix.csv).
+
+| Class | Test photos | Recall | Precision |
+|---|---|---|---|
+| cardboard | 60 | 92% | 93% |
+| glass | 75 | 76% | 84% |
+| metal | 61 | 84% | 76% |
+| paper | 89 | 92% | 85% |
+| plastic | 72 | 81% | 84% |
+| trash | 20 | 65% | 76% |
+
+**How the split works.** TrashNet has several photos of many objects and doesn't
+say which. If two photos of one bottle land in train and test, the score is
+inflated. Photos that look alike (cosine similarity of at least 0.82 between
+pretrained features) are grouped, and a group never spans two splits. This
+catches most repeats, not all: two very different angles of one object can still
+be separated. [`split.csv`](results/model/split.csv) lists every photo.
+
+It matters: over 8 seeds, a plain random split scores 90.1% on average and the
+grouped split 85.1% ([numbers](results/model/split_comparison.json), from
+`python -m train.compare_splits`). Much of that gap is likely repeat photos. Some
+may be that large look-alike groups mostly go to training, which leaves harder
+photos in the test set.
+
+**Limits.** TrashNet photos have plain backgrounds, so expect lower accuracy on
+everyday photos. There is no compost class. The classes are materials, not bins:
+foil and cans are both "metal", and plastics aren't split by number, though many
+recycling programs treat them differently.
+
+## Run it
+
+    python -m venv .venv            # then activate it
+    pip install -r requirements.txt
+    python -m pytest
+    python -m train.train           # downloads the data, trains, scores the test set
+
+To score your own photos, sort them into `own_photos/<class>/` as .jpg or .png
+(the folder is ignored by git), then run:
+
+    python -m train.train --own-photos own_photos

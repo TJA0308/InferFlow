@@ -1,0 +1,109 @@
+{
+  "model": "mobilenet_v3_large, last layer retrained",
+  "split": {
+    "train": 1770,
+    "val": 380,
+    "test": 377
+  },
+  "groups": 1919,
+  "group_threshold": 0.82,
+  "seed": 0,
+  "chosen_on_validation": {
+    "weight_decay": 1.0,
+    "epoch": 43,
+    "val_loss": 0.4267,
+    "val_accuracy": 0.8579
+  },
+  "test": {
+    "photos": 377,
+    "accuracy": 0.8382,
+    "per_class": {
+      "cardboard": {
+        "photos": 60,
+        "recall": 0.9167,
+        "precision": 0.9322
+      },
+      "glass": {
+        "photos": 75,
+        "recall": 0.76,
+        "precision": 0.8382
+      },
+      "metal": {
+        "photos": 61,
+        "recall": 0.8361,
+        "precision": 0.7612
+      },
+      "paper": {
+        "photos": 89,
+        "recall": 0.9213,
+        "precision": 0.8454
+      },
+      "plastic": {
+        "photos": 72,
+        "recall": 0.8056,
+        "precision": 0.8406
+      },
+      "trash": {
+        "photos": 20,
+        "recall": 0.65,
+        "precision": 0.7647
+      }
+    },
+    "confusion_matrix": [
+      [
+        55,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        1,
+        57,
+        9,
+        2,
+        6,
+        0
+      ],
+      [
+        1,
+        5,
+        51,
+        1,
+        3,
+        0
+      ],
+      [
+        2,
+        0,
+        3,
+        82,
+        1,
+        1
+      ],
+      [
+        0,
+        5,
+        3,
+        3,
+        58,
+        3
+      ],
+      [
+        0,
+        1,
+        1,
+        4,
+        1,
+        13
+      ]
+    ]
+  },
+  "environment": {
+    "torch": "2.16.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "python": "3.13.18",
+    "torch_threads": 4
+  }
+}
