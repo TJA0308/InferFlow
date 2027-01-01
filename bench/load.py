@@ -162,6 +162,17 @@ def machine() -> dict:
     }
 
 
+def batching_settings() -> dict:
+    """What the server uses, set through INFERFLOW_MAX_BATCH and the others."""
+    from app import main as server
+
+    return {
+        "max_batch": server.MAX_BATCH,
+        "max_wait_ms": server.MAX_WAIT_MS,
+        "max_queue": server.MAX_QUEUE,
+    }
+
+
 def table(rows: list[dict]) -> str:
     lines = [
         "| Setup | Concurrency | Requests/sec | P50 ms | P95 ms | Errors |",
@@ -203,6 +214,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    batching = batching_settings() if "batching" in args.modes else None
     photos = load_photos()
     runs = []
     for repeat in range(1, args.repeats + 1):
@@ -221,6 +233,7 @@ def main() -> None:
         "note": args.note,
         "machine": machine(),
         "torch_threads_per_model_call": args.torch_threads,
+        "batching": batching,
         "requests_per_level": args.requests,
         "load_test_and_server_share_this_machine": True,
         "median": median,
