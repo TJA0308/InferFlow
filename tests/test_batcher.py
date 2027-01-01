@@ -12,8 +12,8 @@ import threading
 import time
 from pathlib import Path
 
+import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from app import main
 
@@ -109,7 +109,7 @@ def test_stage1_stop_ends_the_worker():
     async def session():
         b = batcher.Batcher(FakeModel().predict_batch, max_batch=4, max_wait_ms=50, max_queue=100)
         await b.start()
-        assert await b.submit(7) == ("7", 1.0)
+        assert await asyncio.wait_for(b.submit(7), 2) == ("7", 1.0)
         await asyncio.wait_for(b.stop(), 2)
         assert asyncio.all_tasks() == {asyncio.current_task()}
 
@@ -214,7 +214,16 @@ def test_stage6_the_api_answers_through_the_batcher(monkeypatch):
     monkeypatch.setattr(main, "Batcher", batcher.Batcher, raising=False)
     monkeypatch.setattr(main, "Busy", batcher.Busy, raising=False)
     photo = Path(__file__).parent / "fixtures" / "cardboard.jpg"
-    with TestClient(main.app) as client:
-        response = client.post("/predict", files={"file": ("photo.jpg", photo.read_bytes())})
+
+    async def session():
+        transport = httpx.ASGITransport(app=main.app)
+        async with (
+            main.lifespan(main.app),
+            httpx.AsyncClient(transport=transport, base_url="http://test") as client,
+        ):
+            files = {"file": ("photo.jpg", photo.read_bytes())}
+            return await asyncio.wait_for(client.post("/predict", files=files), 10)
+
+    response = asyncio.run(session())
     assert response.status_code == 200
     assert response.json()["label"] == "cardboard"
