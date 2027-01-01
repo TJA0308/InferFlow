@@ -1,7 +1,9 @@
 import asyncio
 
 import httpx
+import pytest
 
+from bench import load
 from bench.load import combine, send_all, summarize
 
 
@@ -41,3 +43,12 @@ def test_combine_takes_the_median_and_adds_errors():
     ]
     [row] = combine(runs, ["serial"], [8])
     assert row["requests_per_sec"] == 2.0 and row["errors"] == 3
+
+
+def test_running_on_battery_stops_the_load_test(monkeypatch):
+    monkeypatch.setattr(load, "plugged_in", lambda: False)
+    with pytest.raises(SystemExit, match="battery"):
+        load.check_power(allow_battery=False)
+    load.check_power(allow_battery=True)
+    monkeypatch.setattr(load, "plugged_in", lambda: None)  # a desktop
+    load.check_power(allow_battery=False)

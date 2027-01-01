@@ -148,14 +148,25 @@ def cpu_name() -> str:
     return platform.processor()
 
 
-def machine() -> dict:
+def plugged_in() -> bool | None:
+    """None when the machine has no battery to ask about."""
     battery = psutil.sensors_battery() if hasattr(psutil, "sensors_battery") else None
+    return battery.power_plugged if battery else None
+
+
+def check_power(allow_battery: bool) -> None:
+    """Laptops slow down on battery, which would spoil the comparison."""
+    if plugged_in() is False and not allow_battery:
+        raise SystemExit("Stopped: the laptop is on battery. Plug it in and start again.")
+
+
+def machine() -> dict:
     return {
         "cpu": cpu_name(),
         "physical_cores": psutil.cpu_count(logical=False),
         "logical_cores": psutil.cpu_count(),
         "ram_gb": round(psutil.virtual_memory().total / 1024**3, 1),
-        "plugged_in": battery.power_plugged if battery else None,
+        "plugged_in": plugged_in(),
         "os": platform.platform(),
         "python": platform.python_version(),
         "torch": torch.__version__,
@@ -212,7 +223,9 @@ def main() -> None:
     parser.add_argument(
         "--torch-threads", type=int, default=psutil.cpu_count(logical=False) or 4
     )
+    parser.add_argument("--allow-battery", action="store_true", help="run on battery anyway")
     args = parser.parse_args()
+    check_power(args.allow_battery)
 
     batching = batching_settings() if "batching" in args.modes else None
     photos = load_photos()
@@ -221,6 +234,7 @@ def main() -> None:
         for mode in args.modes:
             with Server(mode, args.torch_threads) as server:
                 results = asyncio.run(measure(server.url, photos, args.levels, args.requests))
+            check_power(args.allow_battery)
             for level, result in results.items():
                 print(f"repeat {repeat}, {mode}, concurrency {level}: {result}", flush=True)
                 runs.append({"mode": mode, "concurrency": level, "repeat": repeat, **result})
