@@ -57,7 +57,7 @@ On Windows PowerShell, type `curl.exe` instead of `curl`. Unreadable files get a
 This starts the server itself, warms it up, then measures 1, 8 and 32 clients
 sending requests back to back, three times each. It compares model calls that
 overlap (`concurrent`) with one model call at a time (`serial`), using a fixed
-number of CPU threads per call (`--torch-threads`). Results and the machine's
+number of CPU threads per call (`--torch-threads 1 4` compares several). Results and the machine's
 specs go to `results/bench/<name>.json`. The load test and the server share one
 machine, so the numbers are lower than a separate client would see.
 

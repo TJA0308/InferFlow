@@ -36,13 +36,16 @@ def test_errors_do_not_count_as_throughput():
     assert summarize([], errors=3, seconds=1.0)["p95_ms"] is None
 
 
-def test_combine_takes_the_median_and_adds_errors():
-    runs = [
-        {"mode": "serial", "concurrency": 8, "requests_per_sec": r, "p50_ms": r, "p95_ms": r, "errors": 1}
-        for r in (1.0, 9.0, 2.0)
+def test_combine_takes_the_median_per_setup_and_adds_errors():
+    def one(threads, value):
+        setup = {"mode": "serial", "torch_threads": threads, "concurrency": 8}
+        return {**setup, "requests_per_sec": value, "p50_ms": value, "p95_ms": value, "errors": 1}
+
+    rows = combine([one(1, 1.0), one(4, 50.0), one(1, 9.0), one(1, 2.0)])
+    assert [(r["torch_threads"], r["requests_per_sec"], r["errors"]) for r in rows] == [
+        (1, 2.0, 3),
+        (4, 50.0, 1),
     ]
-    [row] = combine(runs, ["serial"], [8])
-    assert row["requests_per_sec"] == 2.0 and row["errors"] == 3
 
 
 def test_running_on_battery_stops_the_load_test(monkeypatch):

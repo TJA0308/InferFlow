@@ -3,8 +3,9 @@
     python -m bench.load --name baseline --note "plugged in, Balanced power mode"
 
 At concurrency 8, eight clients each send a request, wait for the answer, then
-send the next one. Every setup is repeated three times and the repeats are
-interleaved, so a laptop slowing down as it heats up affects all setups alike.
+send the next one. Every setup is repeated three times. Each repeat goes through all the
+setups, every second one in reverse order, so a laptop that speeds up or slows
+down affects them all alike.
 """
 
 import argparse
@@ -186,29 +187,30 @@ def batching_settings() -> dict:
 
 def table(rows: list[dict]) -> str:
     lines = [
-        "| Setup | Concurrency | Requests/sec | P50 ms | P95 ms | Errors |",
-        "|---|---|---|---|---|---|",
+        "| Setup | Torch threads | Concurrency | Requests/sec | P50 ms | P95 ms | Errors |",
+        "|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(
-            f"| {r['mode']} | {r['concurrency']} | {r['requests_per_sec']} "
+            f"| {r['mode']} | {r['torch_threads']} | {r['concurrency']} | {r['requests_per_sec']} "
             f"| {r['p50_ms']} | {r['p95_ms']} | {r['errors']} |"
         )
     return "\n".join(lines)
 
 
-def combine(runs: list[dict], modes, levels) -> list[dict]:
+def combine(runs: list[dict]) -> list[dict]:
     """Median of the repeats for each setup; errors are added up."""
+    setups: dict[tuple, list[dict]] = {}
+    for r in runs:
+        setups.setdefault((r["torch_threads"], r["mode"], r["concurrency"]), []).append(r)
     rows = []
-    for mode in modes:
-        for level in levels:
-            same = [r for r in runs if (r["mode"], r["concurrency"]) == (mode, level)]
-            row = {"mode": mode, "concurrency": level}
-            for key in ("requests_per_sec", "p50_ms", "p95_ms"):
-                values = [r[key] for r in same if r[key] is not None]
-                row[key] = statistics.median(values) if values else None
-            row["errors"] = sum(r["errors"] for r in same)
-            rows.append(row)
+    for (threads, mode, level), same in sorted(setups.items()):
+        row = {"mode": mode, "torch_threads": threads, "concurrency": level}
+        for key in ("requests_per_sec", "p50_ms", "p95_ms"):
+            values = [r[key] for r in same if r[key] is not None]
+            row[key] = round(statistics.median(values), 2) if values else None
+        row["errors"] = sum(r["errors"] for r in same)
+        rows.append(row)
     return rows
 
 
@@ -221,7 +223,7 @@ def main() -> None:
     parser.add_argument("--requests", type=int, default=300, help="per level, per repeat")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument(
-        "--torch-threads", type=int, default=psutil.cpu_count(logical=False) or 4
+        "--torch-threads", nargs="+", type=int, default=[1], help="threads per model call"
     )
     parser.add_argument("--allow-battery", action="store_true", help="run on battery anyway")
     args = parser.parse_args()
@@ -230,23 +232,24 @@ def main() -> None:
     batching = batching_settings() if "batching" in args.modes else None
     photos = load_photos()
     runs = []
+    setups = [(mode, threads) for threads in args.torch_threads for mode in args.modes]
     for repeat in range(1, args.repeats + 1):
-        for mode in args.modes:
-            with Server(mode, args.torch_threads) as server:
+        for mode, threads in setups if repeat % 2 else reversed(setups):
+            with Server(mode, threads) as server:
                 results = asyncio.run(measure(server.url, photos, args.levels, args.requests))
             check_power(args.allow_battery)
             for level, result in results.items():
-                print(f"repeat {repeat}, {mode}, concurrency {level}: {result}", flush=True)
-                runs.append({"mode": mode, "concurrency": level, "repeat": repeat, **result})
+                setup = {"mode": mode, "torch_threads": threads, "concurrency": level}
+                print(f"repeat {repeat}, {setup}: {result}", flush=True)
+                runs.append({**setup, "repeat": repeat, **result})
 
-    median = combine(runs, args.modes, args.levels)
+    median = combine(runs)
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{args.name}.json"
     report = {
         "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "note": args.note,
         "machine": machine(),
-        "torch_threads_per_model_call": args.torch_threads,
         "batching": batching,
         "requests_per_level": args.requests,
         "load_test_and_server_share_this_machine": True,
