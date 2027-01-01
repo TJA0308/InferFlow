@@ -39,11 +39,15 @@ class Batcher:
             except Exception as error:
                 # Tell every caller, then carry on with the next batch.
                 for _, future in batch:
-                    future.set_exception(error)
+                    if not future.done():
+                        future.set_exception(error)
                 continue
             # Answers come back in input order, so each one meets its own future.
+            # A cancelled request's future is already done, and setting it again
+            # would raise an error that ends the worker.
             for (_, future), answer in zip(batch, answers):
-                future.set_result(answer)
+                if not future.done():
+                    future.set_result(answer)
 
     async def _next_batch(self) -> list:
         """Collect requests until the batch is full or the time limit passes."""
