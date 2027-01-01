@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import io
 import threading
 from pathlib import Path
@@ -77,34 +78,58 @@ def test_too_many_pixels(client, monkeypatch):
     assert "too many pixels" in response.json()["detail"]
 
 
-def test_other_requests_are_answered_while_the_model_runs():
-    started, release = threading.Event(), threading.Event()
+class SlowClassifier:
+    """Holds every model call until released, and counts how many overlap."""
 
-    class SlowClassifier:
-        def preprocess(self, photo):
-            return photo
+    def __init__(self):
+        self.started, self.release = threading.Event(), threading.Event()
+        self.lock = threading.Lock()
+        self.running = self.most_at_once = 0
 
-        def predict_batch(self, inputs):
-            started.set()
-            assert release.wait(10), "the event loop was blocked"
-            return [("glass", 0.9)]
+    def preprocess(self, photo):
+        return photo
+
+    def predict_batch(self, inputs):
+        with self.lock:
+            self.running += 1
+            self.most_at_once = max(self.most_at_once, self.running)
+        self.started.set()
+        assert self.release.wait(10), "the event loop was blocked"
+        with self.lock:
+            self.running -= 1
+        return [("glass", 0.9)]
+
+
+def run_slow(monkeypatch, turn, n_requests):
+    """Send requests at once; check /health answers while they are held."""
+    slow = SlowClassifier()
+    monkeypatch.setattr(app.state, "classifier", slow, raising=False)
+    monkeypatch.setattr(app.state, "turn", turn, raising=False)
 
     async def scenario():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
-            slow = asyncio.create_task(c.post("/predict", files={"file": ("a", b"x")}))
-            while not started.is_set():
+            tasks = [
+                asyncio.create_task(c.post("/predict", files={"file": ("a", b"x")}))
+                for _ in range(n_requests)
+            ]
+            while not slow.started.is_set():
                 await asyncio.sleep(0.001)
+            await asyncio.sleep(0.1)  # let any overlapping calls start too
             health = await c.get("/health")
-            assert not slow.done()
-            release.set()
-            return health, await slow
+            assert not any(t.done() for t in tasks)
+            slow.release.set()
+            return health, await asyncio.gather(*tasks)
 
-    original = getattr(app.state, "classifier", None)
-    app.state.classifier = SlowClassifier()
-    try:
-        health, slow = asyncio.run(scenario())
-    finally:
-        app.state.classifier = original
+    health, responses = asyncio.run(scenario())
     assert health.status_code == 200
-    assert slow.json() == {"label": "glass", "confidence": 0.9}
+    assert all(r.json() == {"label": "glass", "confidence": 0.9} for r in responses)
+    return slow.most_at_once
+
+
+def test_other_requests_are_answered_while_the_model_runs(monkeypatch):
+    assert run_slow(monkeypatch, contextlib.nullcontext(), 3) == 3
+
+
+def test_serial_mode_runs_one_model_call_at_a_time(monkeypatch):
+    assert run_slow(monkeypatch, asyncio.Lock(), 3) == 1

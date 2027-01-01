@@ -1,0 +1,43 @@
+import asyncio
+
+import httpx
+
+from bench.load import combine, send_all, summarize
+
+
+def test_send_all_respects_the_concurrency_and_counts_errors():
+    running = most = calls = 0
+
+    async def handler(request):
+        nonlocal running, most, calls
+        calls += 1
+        fail = calls % 5 == 0
+        running += 1
+        most = max(most, running)
+        await asyncio.sleep(0.002)
+        running -= 1
+        return httpx.Response(503 if fail else 200, json={})
+
+    async def scenario():
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return await send_all(client, [b"a", b"b"], total=20, concurrency=4)
+
+    latencies, errors, seconds = asyncio.run(scenario())
+    assert (calls, most, errors, len(latencies)) == (20, 4, 4, 16)
+    assert seconds > 0
+
+
+def test_errors_do_not_count_as_throughput():
+    result = summarize([10.0] * 8, errors=2, seconds=2.0)
+    assert result == {"requests_per_sec": 4.0, "p50_ms": 10.0, "p95_ms": 10.0, "errors": 2}
+    assert summarize([], errors=3, seconds=1.0)["p95_ms"] is None
+
+
+def test_combine_takes_the_median_and_adds_errors():
+    runs = [
+        {"mode": "serial", "concurrency": 8, "requests_per_sec": r, "p50_ms": r, "p95_ms": r, "errors": 1}
+        for r in (1.0, 9.0, 2.0)
+    ]
+    [row] = combine(runs, ["serial"], [8])
+    assert row["requests_per_sec"] == 2.0 and row["errors"] == 3
