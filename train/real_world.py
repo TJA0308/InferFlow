@@ -43,6 +43,7 @@ REALWASTE_COUNTS = {
     "Paper": 500, "Plastic": 921, "Miscellaneous Trash": 495,
 }
 OUT = Path("results/real_world")
+WEIGHTS = Path("models/real_world.pt")
 WEIGHT_DECAYS = [0.1, 1.0]
 
 # TACO's names mapped to our classes. Chip bags, wrappers, tissues and dirty cups
@@ -283,6 +284,11 @@ def main() -> None:
         }
         for i in shots
     ]
+    # Saved for serving: the last version, as scored on the shot list.
+    model.classifier[-1] = heads["+ realwaste + taco"]
+    torch.save(
+        {"arch": "large", "classes": data.CLASSES, "state_dict": model.state_dict()}, WEIGHTS
+    )
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
@@ -290,7 +296,7 @@ def main() -> None:
         print(f"{name:<20} shot list {r['shot_list_correct']}/{n_shots}, wide "
               f"{r['wide_accuracy']:.1%}, TrashNet test {r['trashnet_test_accuracy']:.1%}, "
               f"RealWaste test {r['realwaste_test_accuracy']:.1%}")
-    print(f"\nSaved {OUT}/results.json")
+    print(f"\nSaved {WEIGHTS} and {OUT}/results.json")
 
 
 if __name__ == "__main__":

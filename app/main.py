@@ -13,7 +13,13 @@ from pydantic import BaseModel
 
 from app.model import BadImage, Classifier
 
-WEIGHTS = Path(__file__).parent.parent / "models" / "trash.pt"
+# INFERFLOW_MODEL picks the weights. Both are the same network, so equally fast.
+#   "real_world": also trained on photos of real waste (the default)
+#   "trash":      trained on TrashNet only
+MODEL = os.environ.get("INFERFLOW_MODEL", "real_world")
+if MODEL not in ("real_world", "trash"):
+    raise ValueError(f"INFERFLOW_MODEL must be real_world or trash, not {MODEL!r}")
+WEIGHTS = Path(__file__).parent.parent / "models" / f"{MODEL}.pt"
 MAX_BYTES = 10 * 1024 * 1024
 FORM_OVERHEAD = 10 * 1024  # a multipart upload is slightly larger than its file
 TOO_BIG = f"The file is larger than {MAX_BYTES // 1024 // 1024} MB."

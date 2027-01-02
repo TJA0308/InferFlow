@@ -5,7 +5,15 @@ request batcher. The model, API and load test are done; the batcher comes next.
 
 ## Model
 
-MobileNetV3-Large pretrained on ImageNet, with only its last layer retrained on
+**The API serves `models/real_world.pt`**, trained on TrashNet plus photos of
+real waste. It scores 82.0% on the TrashNet test photos and about 59% on
+real-world litter (see [Real-world photos](#real-world-photos)). To serve the
+original TrashNet-only model instead, set `INFERFLOW_MODEL=trash` before starting
+the API. Both are the same network, so they run at the same speed.
+
+### The TrashNet-only model
+
+`models/trash.pt` is MobileNetV3-Large pretrained on ImageNet, with only its last layer retrained on
 [TrashNet](https://github.com/garythung/trashnet) (2,527 photos, MIT license).
 
 **Test accuracy: 83.8%** (316 of 377 photos). Details are in
@@ -41,15 +49,15 @@ recycling programs treat them differently.
 
 ## Real-world photos
 
-TrashNet items lie on plain backgrounds, so the model was also tested on public
+TrashNet items lie on plain backgrounds, so the models were also tested on public
 photos of real litter from [TACO](https://github.com/pedropro/TACO), cropped to
 one labelled item each. None of these photos were taken for this project.
 
 | Last layer trained on | 30-item shot list | 657 other items | TrashNet test |
 |---|---|---|---|
-| TrashNet (the served model) | 17 of 30 | 49.6% | 83.8% |
+| TrashNet (`trash.pt`) | 17 of 30 | 49.6% | 83.8% |
 | + RealWaste | 17 of 30 | 47.6% | 80.4% |
-| + RealWaste + other TACO photos | 20 of 30 | 58.8% | 82.0% |
+| + RealWaste + other TACO photos (`real_world.pt`, served) | 20 of 30 | 58.8% | 82.0% |
 
 - **Accuracy drops a lot outside TrashNet**, from 83.8% to about half.
 - **More photos from a different setting didn't help.**
@@ -57,7 +65,9 @@ one labelled item each. None of these photos were taken for this project.
   concrete. The change on the 657 items was between -5.7 and +1.9 points
   (95% interval).
 - **Photos from the same kind of setting did**, by 5.2 to 13.0 points. Each item
-  was scored by a model that saw no photo from its upload batch. Paper got worse.
+  was scored by a model that saw no photo from its upload batch. The
+  gain is uneven: recall on paper fell from 49% to 36%, and on glass from 59% to
+  53%.
 - 30 items are too few to tell 17 from 20 apart. The 657 items are the better
   evidence, though their labels weren't checked by hand.
 
@@ -73,7 +83,7 @@ check the terms before any commercial use.
 named `file`:
 
     curl -F file=@tests/fixtures/cardboard.jpg http://127.0.0.1:8000/predict
-    {"label":"cardboard","confidence":0.609}
+    {"label":"cardboard","confidence":0.548}
 
 On Windows PowerShell, type `curl.exe` instead of `curl`. Unreadable files get a
 400 error and oversized ones a 413.
@@ -100,4 +110,4 @@ machine, so the numbers are lower than a separate client would see.
 To score your own photos, sort them into `own_photos/<class>/` as .jpg or .png
 (the folder is ignored by git), then run:
 
-    python -m train.train --own-photos own_photos
+    python -m train.train --own-photos own_photos --weights models/real_world.pt
