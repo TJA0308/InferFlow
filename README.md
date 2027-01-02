@@ -39,6 +39,34 @@ everyday photos. There is no compost class. The classes are materials, not bins:
 foil and cans are both "metal", and plastics aren't split by number, though many
 recycling programs treat them differently.
 
+## Real-world photos
+
+TrashNet items lie on plain backgrounds, so the model was also tested on public
+photos of real litter from [TACO](https://github.com/pedropro/TACO), cropped to
+one labelled item each. None of these photos were taken for this project.
+
+| Last layer trained on | 30-item shot list | 657 other items | TrashNet test |
+|---|---|---|---|
+| TrashNet (the served model) | 17 of 30 | 49.6% | 83.8% |
+| + RealWaste | 17 of 30 | 47.6% | 80.4% |
+| + RealWaste + other TACO photos | 20 of 30 | 58.8% | 82.0% |
+
+- **Accuracy drops a lot outside TrashNet**, from 83.8% to about half.
+- **More photos from a different setting didn't help.**
+  [RealWaste](https://github.com/sam-single/realwaste) shows landfill items on
+  concrete. The change on the 657 items was between -5.7 and +1.9 points
+  (95% interval).
+- **Photos from the same kind of setting did**, by 5.2 to 13.0 points. Each item
+  was scored by a model that saw no photo from its upload batch. Paper got worse.
+- 30 items are too few to tell 17 from 20 apart. The 657 items are the better
+  evidence, though their labels weren't checked by hand.
+
+`python -m train.real_world` repeats this (about 3 GB of downloads), and
+[`results.json`](results/real_world/results.json) has every number. The photos
+aren't in this repo. RealWaste's own page says CC BY-NC-SA 4.0 while its
+[UCI page](https://archive.ics.uci.edu/dataset/908/realwaste) says CC BY 4.0, so
+check the terms before any commercial use.
+
 ## API
 
 `POST /predict` takes a JPEG, PNG or WebP photo of up to 10 MB in a form field

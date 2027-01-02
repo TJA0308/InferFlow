@@ -1,0 +1,453 @@
+{
+  "shot_list_items": 30,
+  "wide_items": 657,
+  "lookalikes_left_out_of_training": 2,
+  "models": {
+    "trashnet": {
+      "shot_list_correct": 17,
+      "wide_accuracy": 0.4962,
+      "wide_change_95_percent_interval": [
+        0.0,
+        0.0
+      ],
+      "wide_recall": {
+        "cardboard": 0.3696,
+        "glass": 0.5918,
+        "metal": 0.4766,
+        "paper": 0.4894,
+        "plastic": 0.6394,
+        "trash": 0.3459
+      },
+      "trashnet_test_accuracy": 0.8382,
+      "realwaste_test_accuracy": 0.4786,
+      "wide_confusion_matrix": [
+        [
+          34,
+          0,
+          1,
+          37,
+          6,
+          14
+        ],
+        [
+          0,
+          29,
+          4,
+          4,
+          9,
+          3
+        ],
+        [
+          1,
+          8,
+          61,
+          7,
+          26,
+          25
+        ],
+        [
+          2,
+          1,
+          1,
+          23,
+          4,
+          16
+        ],
+        [
+          8,
+          20,
+          10,
+          21,
+          133,
+          16
+        ],
+        [
+          11,
+          3,
+          13,
+          28,
+          32,
+          46
+        ]
+      ]
+    },
+    "+ realwaste": {
+      "shot_list_correct": 17,
+      "wide_accuracy": 0.4764,
+      "wide_change_95_percent_interval": [
+        -0.0565,
+        0.0194
+      ],
+      "wide_recall": {
+        "cardboard": 0.5,
+        "glass": 0.4898,
+        "metal": 0.5078,
+        "paper": 0.5319,
+        "plastic": 0.6298,
+        "trash": 0.1654
+      },
+      "trashnet_test_accuracy": 0.8037,
+      "realwaste_test_accuracy": 0.7598,
+      "wide_confusion_matrix": [
+        [
+          46,
+          0,
+          0,
+          22,
+          10,
+          14
+        ],
+        [
+          1,
+          24,
+          1,
+          4,
+          13,
+          6
+        ],
+        [
+          8,
+          4,
+          65,
+          7,
+          28,
+          16
+        ],
+        [
+          5,
+          0,
+          2,
+          25,
+          3,
+          12
+        ],
+        [
+          17,
+          23,
+          4,
+          13,
+          131,
+          20
+        ],
+        [
+          27,
+          2,
+          15,
+          31,
+          36,
+          22
+        ]
+      ]
+    },
+    "+ realwaste + taco": {
+      "shot_list_correct": 20,
+      "wide_accuracy": 0.5875,
+      "wide_change_95_percent_interval": [
+        0.052,
+        0.1299
+      ],
+      "wide_recall": {
+        "cardboard": 0.6196,
+        "glass": 0.5306,
+        "metal": 0.6016,
+        "paper": 0.3617,
+        "plastic": 0.75,
+        "trash": 0.3985
+      },
+      "trashnet_test_accuracy": 0.8196,
+      "realwaste_test_accuracy": 0.7561,
+      "wide_confusion_matrix": [
+        [
+          57,
+          0,
+          3,
+          11,
+          7,
+          14
+        ],
+        [
+          0,
+          26,
+          2,
+          1,
+          15,
+          5
+        ],
+        [
+          5,
+          4,
+          77,
+          3,
+          23,
+          16
+        ],
+        [
+          8,
+          0,
+          3,
+          17,
+          3,
+          16
+        ],
+        [
+          7,
+          18,
+          9,
+          4,
+          156,
+          14
+        ],
+        [
+          18,
+          2,
+          21,
+          12,
+          27,
+          53
+        ]
+      ]
+    }
+  },
+  "shot_list": [
+    {
+      "taco_id": 2514,
+      "item": "water bottle",
+      "label": "plastic",
+      "trashnet": "plastic",
+      "+ realwaste": "plastic",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 3464,
+      "item": "white bottle",
+      "label": "plastic",
+      "trashnet": "paper",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 46,
+      "item": "lotion bottle",
+      "label": "plastic",
+      "trashnet": "plastic",
+      "+ realwaste": "plastic",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 3390,
+      "item": "food tub",
+      "label": "plastic",
+      "trashnet": "plastic",
+      "+ realwaste": "metal",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 2198,
+      "item": "milk jug",
+      "label": "plastic",
+      "trashnet": "plastic",
+      "+ realwaste": "plastic",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 2604,
+      "item": "honey jar",
+      "label": "glass",
+      "trashnet": "glass",
+      "+ realwaste": "glass",
+      "+ realwaste + taco": "glass"
+    },
+    {
+      "taco_id": 2520,
+      "item": "sauce jar",
+      "label": "glass",
+      "trashnet": "metal",
+      "+ realwaste": "metal",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 3431,
+      "item": "clear bottle",
+      "label": "glass",
+      "trashnet": "plastic",
+      "+ realwaste": "plastic",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 2513,
+      "item": "green bottle",
+      "label": "glass",
+      "trashnet": "glass",
+      "+ realwaste": "glass",
+      "+ realwaste + taco": "glass"
+    },
+    {
+      "taco_id": 2986,
+      "item": "brown bottle",
+      "label": "glass",
+      "trashnet": "glass",
+      "+ realwaste": "trash",
+      "+ realwaste + taco": "trash"
+    },
+    {
+      "taco_id": 4477,
+      "item": "drink can",
+      "label": "metal",
+      "trashnet": "metal",
+      "+ realwaste": "metal",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 4712,
+      "item": "crushed can",
+      "label": "metal",
+      "trashnet": "trash",
+      "+ realwaste": "plastic",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 2518,
+      "item": "food tin",
+      "label": "metal",
+      "trashnet": "metal",
+      "+ realwaste": "metal",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 3267,
+      "item": "foil",
+      "label": "metal",
+      "trashnet": "trash",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 128,
+      "item": "lid",
+      "label": "metal",
+      "trashnet": "metal",
+      "+ realwaste": "metal",
+      "+ realwaste + taco": "metal"
+    },
+    {
+      "taco_id": 3672,
+      "item": "newspaper",
+      "label": "paper",
+      "trashnet": "trash",
+      "+ realwaste": "plastic",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 508,
+      "item": "magazine page",
+      "label": "paper",
+      "trashnet": "paper",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "paper"
+    },
+    {
+      "taco_id": 4463,
+      "item": "printed sheet",
+      "label": "paper",
+      "trashnet": "plastic",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "plastic"
+    },
+    {
+      "taco_id": 3395,
+      "item": "paper bag",
+      "label": "paper",
+      "trashnet": "paper",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "trash"
+    },
+    {
+      "taco_id": 2821,
+      "item": "crumpled paper",
+      "label": "paper",
+      "trashnet": "trash",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "paper"
+    },
+    {
+      "taco_id": 3565,
+      "item": "shipping box",
+      "label": "cardboard",
+      "trashnet": "cardboard",
+      "+ realwaste": "cardboard",
+      "+ realwaste + taco": "cardboard"
+    },
+    {
+      "taco_id": 276,
+      "item": "flattened box",
+      "label": "cardboard",
+      "trashnet": "cardboard",
+      "+ realwaste": "cardboard",
+      "+ realwaste + taco": "cardboard"
+    },
+    {
+      "taco_id": 4594,
+      "item": "torn box",
+      "label": "cardboard",
+      "trashnet": "cardboard",
+      "+ realwaste": "cardboard",
+      "+ realwaste + taco": "cardboard"
+    },
+    {
+      "taco_id": 2708,
+      "item": "cracker box",
+      "label": "cardboard",
+      "trashnet": "cardboard",
+      "+ realwaste": "cardboard",
+      "+ realwaste + taco": "cardboard"
+    },
+    {
+      "taco_id": 3414,
+      "item": "pizza box",
+      "label": "cardboard",
+      "trashnet": "paper",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "paper"
+    },
+    {
+      "taco_id": 3091,
+      "item": "chip bag",
+      "label": "trash",
+      "trashnet": "trash",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "cardboard"
+    },
+    {
+      "taco_id": 2363,
+      "item": "candy wrapper",
+      "label": "trash",
+      "trashnet": "paper",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "trash"
+    },
+    {
+      "taco_id": 3682,
+      "item": "tissue",
+      "label": "trash",
+      "trashnet": "paper",
+      "+ realwaste": "paper",
+      "+ realwaste + taco": "trash"
+    },
+    {
+      "taco_id": 197,
+      "item": "foam cup",
+      "label": "trash",
+      "trashnet": "metal",
+      "+ realwaste": "trash",
+      "+ realwaste + taco": "trash"
+    },
+    {
+      "taco_id": 4051,
+      "item": "dirty cup",
+      "label": "trash",
+      "trashnet": "cardboard",
+      "+ realwaste": "cardboard",
+      "+ realwaste + taco": "plastic"
+    }
+  ]
+}
