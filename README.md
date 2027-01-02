@@ -1,7 +1,8 @@
 # InferFlow
 
 Classifies a photo of a piece of trash into one of six classes, served through a
-request batcher. The model, API and load test are done; the batcher comes next.
+request batcher, and measures whether batching helps. On a laptop CPU, mostly it
+doesn't: see [Does batching help?](#does-batching-help)
 
 ## Model
 
@@ -88,15 +89,44 @@ named `file`:
 On Windows PowerShell, type `curl.exe` instead of `curl`. Unreadable files get a
 400 error and oversized ones a 413.
 
+## Does batching help?
+
+Requests per second and P95 latency on a laptop (Intel i7-13650HX, 14 cores,
+Windows 11, CPU only), with 1 CPU thread per model call. Median of three repeats,
+with no errors.
+
+| Clients | Overlapping calls | One call at a time | Batching |
+|---|---|---|---|
+| 1 | 38.6/s, 28 ms | 38.3/s, 29 ms | 21.5/s, 58 ms |
+| 8 | **106.2/s, 94 ms** | 53.5/s, 156 ms | 54.9/s, 162 ms |
+| 32 | 65.3/s, 1,835 ms | 52.6/s, 686 ms | 66.0/s, 613 ms |
+
+- **The best result came without batching:** overlapping calls with 8 clients.
+  Batching managed about half of that.
+- **Batching helped with 32 clients.** It matched overlapping calls on throughput
+  and had a third of their P95, though its typical (P50) request was slower, at
+  461 ms against 149 ms. Against one call at a time it handled 26% more.
+- **Batching hurt with 1 client.** There is nobody to share a batch with, and
+  each request took about 21 ms longer. The batcher waits 5 ms by design; the
+  rest isn't explained yet.
+- **Likely reason, not tested separately:** batching pays off when a batch costs
+  much less than its photos one by one. With 8 clients it was no faster than one
+  call at a time, so a batch seems to save little here. Overlapping calls use
+  several cores instead.
+- **4 threads per call were slower** in every test with 8 or 32 clients.
+
+Settings: batches of up to 8, a 5 ms wait and a queue of 64; no others were
+tried. The laptop was in balanced power mode with a few apps open. Every run is in
+[`comparison.json`](results/bench/comparison.json).
+
 ## Load test
 
-    python -m bench.load --name baseline --note "plugged in, Balanced power mode"
+    python -m bench.load --name comparison --modes concurrent serial batching --torch-threads 1 4
 
 This starts the server itself, warms it up, then measures 1, 8 and 32 clients
 sending requests back to back, three times each. It compares model calls that
-overlap (`concurrent`) with one model call at a time (`serial`), using a fixed
-number of CPU threads per call (`--torch-threads 1 4` compares several). Results and the machine's
-specs go to `results/bench/<name>.json`. The load test and the server share one
+overlap (`concurrent`), one model call at a time (`serial`) and batching, with a
+fixed number of CPU threads per call. Results and the machine's specs go to `results/bench/<name>.json`. The load test and the server share one
 machine, so the numbers are lower than a separate client would see.
 
 ## Run it

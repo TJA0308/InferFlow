@@ -1,0 +1,727 @@
+{
+  "date": "2027-01-02T07:31:16+00:00",
+  "note": "plugged in, battery 94% at start, Windows Balanced plan and Balanced power mode, Lenovo balanced mode as reported by the owner; Chrome, Claude and a background Roblox process open, OneDrive sync reported paused; 7% total CPU before starting",
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "physical_cores": 14,
+    "logical_cores": 20,
+    "ram_gb": 23.7,
+    "plugged_in": true,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.6",
+    "torch": "2.16.0+cpu"
+  },
+  "batching": {
+    "max_batch": 8,
+    "max_wait_ms": 5.0,
+    "max_queue": 64
+  },
+  "requests_per_level": 300,
+  "load_test_and_server_share_this_machine": true,
+  "median": [
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "requests_per_sec": 21.48,
+      "p50_ms": 47.0,
+      "p95_ms": 58.3,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "requests_per_sec": 54.85,
+      "p50_ms": 144.4,
+      "p95_ms": 161.9,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "requests_per_sec": 66.0,
+      "p50_ms": 460.6,
+      "p95_ms": 613.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "requests_per_sec": 38.62,
+      "p50_ms": 25.6,
+      "p95_ms": 28.3,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "requests_per_sec": 106.23,
+      "p50_ms": 74.8,
+      "p95_ms": 94.2,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "requests_per_sec": 65.32,
+      "p50_ms": 149.1,
+      "p95_ms": 1834.9,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "requests_per_sec": 38.34,
+      "p50_ms": 25.8,
+      "p95_ms": 28.5,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "requests_per_sec": 53.54,
+      "p50_ms": 148.2,
+      "p95_ms": 155.6,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "requests_per_sec": 52.56,
+      "p50_ms": 595.1,
+      "p95_ms": 686.1,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "requests_per_sec": 31.95,
+      "p50_ms": 31.2,
+      "p95_ms": 33.9,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "requests_per_sec": 48.19,
+      "p50_ms": 158.9,
+      "p95_ms": 220.8,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "requests_per_sec": 39.93,
+      "p50_ms": 338.1,
+      "p95_ms": 2717.9,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "requests_per_sec": 38.46,
+      "p50_ms": 25.4,
+      "p95_ms": 32.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "requests_per_sec": 70.61,
+      "p50_ms": 108.6,
+      "p95_ms": 149.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "requests_per_sec": 35.21,
+      "p50_ms": 250.1,
+      "p95_ms": 3495.2,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "requests_per_sec": 38.09,
+      "p50_ms": 25.6,
+      "p95_ms": 32.8,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "requests_per_sec": 32.89,
+      "p50_ms": 241.7,
+      "p95_ms": 253.5,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "requests_per_sec": 29.41,
+      "p50_ms": 869.4,
+      "p95_ms": 3310.5,
+      "errors": 0
+    }
+  ],
+  "runs": [
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 1,
+      "requests_per_sec": 37.22,
+      "p50_ms": 26.5,
+      "p95_ms": 29.9,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 1,
+      "requests_per_sec": 101.28,
+      "p50_ms": 78.1,
+      "p95_ms": 99.5,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 1,
+      "requests_per_sec": 63.08,
+      "p50_ms": 165.2,
+      "p95_ms": 1753.4,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 1,
+      "requests_per_sec": 37.63,
+      "p50_ms": 26.4,
+      "p95_ms": 28.7,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 1,
+      "requests_per_sec": 51.98,
+      "p50_ms": 152.3,
+      "p95_ms": 158.8,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 1,
+      "requests_per_sec": 51.07,
+      "p50_ms": 610.6,
+      "p95_ms": 712.7,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 1,
+      "requests_per_sec": 20.99,
+      "p50_ms": 47.5,
+      "p95_ms": 59.7,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 1,
+      "requests_per_sec": 54.85,
+      "p50_ms": 144.4,
+      "p95_ms": 161.9,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 1,
+      "requests_per_sec": 66.51,
+      "p50_ms": 450.9,
+      "p95_ms": 578.7,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 1,
+      "requests_per_sec": 39.21,
+      "p50_ms": 24.7,
+      "p95_ms": 32.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 1,
+      "requests_per_sec": 70.35,
+      "p50_ms": 109.5,
+      "p95_ms": 157.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 1,
+      "requests_per_sec": 35.21,
+      "p50_ms": 242.8,
+      "p95_ms": 4221.2,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 1,
+      "requests_per_sec": 38.67,
+      "p50_ms": 25.3,
+      "p95_ms": 32.8,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 1,
+      "requests_per_sec": 33.65,
+      "p50_ms": 236.2,
+      "p95_ms": 246.0,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 1,
+      "requests_per_sec": 26.57,
+      "p50_ms": 791.9,
+      "p95_ms": 3802.7,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 1,
+      "requests_per_sec": 31.6,
+      "p50_ms": 31.2,
+      "p95_ms": 35.0,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 1,
+      "requests_per_sec": 48.19,
+      "p50_ms": 160.7,
+      "p95_ms": 220.8,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 1,
+      "requests_per_sec": 35.1,
+      "p50_ms": 324.8,
+      "p95_ms": 3214.9,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 2,
+      "requests_per_sec": 31.95,
+      "p50_ms": 31.2,
+      "p95_ms": 33.9,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 2,
+      "requests_per_sec": 51.93,
+      "p50_ms": 149.4,
+      "p95_ms": 199.1,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 2,
+      "requests_per_sec": 39.93,
+      "p50_ms": 338.1,
+      "p95_ms": 2717.9,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 2,
+      "requests_per_sec": 36.33,
+      "p50_ms": 26.5,
+      "p95_ms": 35.3,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 2,
+      "requests_per_sec": 32.82,
+      "p50_ms": 241.7,
+      "p95_ms": 263.6,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 2,
+      "requests_per_sec": 30.86,
+      "p50_ms": 869.4,
+      "p95_ms": 3310.5,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 2,
+      "requests_per_sec": 37.18,
+      "p50_ms": 25.7,
+      "p95_ms": 35.5,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 2,
+      "requests_per_sec": 71.89,
+      "p50_ms": 106.7,
+      "p95_ms": 146.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 2,
+      "requests_per_sec": 36.43,
+      "p50_ms": 250.1,
+      "p95_ms": 3495.2,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 2,
+      "requests_per_sec": 21.48,
+      "p50_ms": 47.0,
+      "p95_ms": 57.3,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 2,
+      "requests_per_sec": 55.42,
+      "p50_ms": 143.0,
+      "p95_ms": 160.8,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 2,
+      "requests_per_sec": 66.0,
+      "p50_ms": 464.1,
+      "p95_ms": 613.4,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 2,
+      "requests_per_sec": 38.94,
+      "p50_ms": 25.4,
+      "p95_ms": 27.7,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 2,
+      "requests_per_sec": 54.05,
+      "p50_ms": 145.9,
+      "p95_ms": 155.6,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 2,
+      "requests_per_sec": 53.85,
+      "p50_ms": 580.0,
+      "p95_ms": 597.1,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 2,
+      "requests_per_sec": 38.62,
+      "p50_ms": 25.6,
+      "p95_ms": 28.3,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 2,
+      "requests_per_sec": 106.61,
+      "p50_ms": 74.8,
+      "p95_ms": 94.2,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 2,
+      "requests_per_sec": 68.09,
+      "p50_ms": 149.1,
+      "p95_ms": 1939.0,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 3,
+      "requests_per_sec": 39.33,
+      "p50_ms": 25.0,
+      "p95_ms": 27.8,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 3,
+      "requests_per_sec": 106.23,
+      "p50_ms": 74.7,
+      "p95_ms": 92.5,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 3,
+      "requests_per_sec": 65.32,
+      "p50_ms": 144.6,
+      "p95_ms": 1834.9,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 3,
+      "requests_per_sec": 38.34,
+      "p50_ms": 25.8,
+      "p95_ms": 28.5,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 3,
+      "requests_per_sec": 53.54,
+      "p50_ms": 148.2,
+      "p95_ms": 155.4,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 3,
+      "requests_per_sec": 52.56,
+      "p50_ms": 595.1,
+      "p95_ms": 686.1,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 1,
+      "repeat": 3,
+      "requests_per_sec": 21.56,
+      "p50_ms": 46.4,
+      "p95_ms": 58.3,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 8,
+      "repeat": 3,
+      "requests_per_sec": 54.33,
+      "p50_ms": 146.3,
+      "p95_ms": 166.4,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 1,
+      "concurrency": 32,
+      "repeat": 3,
+      "requests_per_sec": 65.8,
+      "p50_ms": 460.6,
+      "p95_ms": 633.3,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 3,
+      "requests_per_sec": 38.46,
+      "p50_ms": 25.4,
+      "p95_ms": 32.3,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 3,
+      "requests_per_sec": 70.61,
+      "p50_ms": 108.6,
+      "p95_ms": 149.4,
+      "errors": 0
+    },
+    {
+      "mode": "concurrent",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 3,
+      "requests_per_sec": 33.93,
+      "p50_ms": 257.8,
+      "p95_ms": 3180.3,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 3,
+      "requests_per_sec": 38.09,
+      "p50_ms": 25.6,
+      "p95_ms": 32.3,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 3,
+      "requests_per_sec": 32.89,
+      "p50_ms": 242.2,
+      "p95_ms": 253.5,
+      "errors": 0
+    },
+    {
+      "mode": "serial",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 3,
+      "requests_per_sec": 29.41,
+      "p50_ms": 1018.3,
+      "p95_ms": 2981.3,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 1,
+      "repeat": 3,
+      "requests_per_sec": 31.99,
+      "p50_ms": 30.9,
+      "p95_ms": 33.7,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 8,
+      "repeat": 3,
+      "requests_per_sec": 47.63,
+      "p50_ms": 158.9,
+      "p95_ms": 236.7,
+      "errors": 0
+    },
+    {
+      "mode": "batching",
+      "torch_threads": 4,
+      "concurrency": 32,
+      "repeat": 3,
+      "requests_per_sec": 46.46,
+      "p50_ms": 422.8,
+      "p95_ms": 1932.3,
+      "errors": 0
+    }
+  ]
+}
