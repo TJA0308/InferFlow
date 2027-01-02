@@ -4,7 +4,7 @@
 
 Each version adds one idea to the one before it:
 
-    last layer      only the last layer is trained (the served model's recipe)
+    last layer      only the last layer is trained (the recipe of models/real_world.pt)
     + fine-tuning   the last four blocks are trained too
     + augmentation  training photos are also cropped, turned, blurred and relit
     + balancing     rare classes weigh more in training

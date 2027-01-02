@@ -6,11 +6,20 @@ doesn't: see [Does batching help?](#does-batching-help)
 
 ## Model
 
-**The API serves `models/real_world.pt`**, trained on TrashNet plus photos of
-real waste. It scores 82.0% on the TrashNet test photos and about 59% on
-real-world litter (see [Real-world photos](#real-world-photos)). To serve the
-original TrashNet-only model instead, set `INFERFLOW_MODEL=trash` before starting
-the API. Both are the same network, so they run at the same speed.
+**The API serves `models/fine_tuned.pt`**, trained on TrashNet and photos of real
+waste, with augmentation and class balancing. It scores 84.1% on the TrashNet
+test photos and about 60% on real-world litter. Compared with the model before
+it, the gain on litter is within the margin of error, and paper and glass got
+worse there (see [Three more ideas](#three-more-ideas-same-network-size)).
+
+Two earlier models can be served instead by setting `INFERFLOW_MODEL` before
+starting the API. All three are the same network, so they run at the same speed.
+
+| `INFERFLOW_MODEL` | Training | TrashNet test | Litter |
+|---|---|---|---|
+| `fine_tuned` (default) | TrashNet, real waste, augmentation, balancing | 84.1% | 59.8% |
+| `real_world` | TrashNet and real waste, last layer only | 82.0% | 58.8% |
+| `trash` | TrashNet only, last layer only | 83.8% | 49.6% |
 
 ### The TrashNet-only model
 
@@ -58,7 +67,7 @@ one labelled item each. None of these photos were taken for this project.
 |---|---|---|---|
 | TrashNet (`trash.pt`) | 17 of 30 | 49.6% | 83.8% |
 | + RealWaste | 17 of 30 | 47.6% | 80.4% |
-| + RealWaste + other TACO photos (`real_world.pt`, served) | 20 of 30 | 58.8% | 82.0% |
+| + RealWaste + other TACO photos (`real_world.pt`) | 20 of 30 | 58.8% | 82.0% |
 
 - **Accuracy drops a lot outside TrashNet**, from 83.8% to about half.
 - **More photos from a different setting didn't help.**
@@ -79,13 +88,13 @@ photos only.
 
 | Version | Validation | 30-item list | 657 other items | TrashNet test |
 |---|---|---|---|---|
-| Last layer only (served) | 71.9% | 20 of 30 | 58.8% | 82.0% |
+| Last layer only (`real_world.pt`) | 71.9% | 20 of 30 | 58.8% | 82.0% |
 | + training the last four blocks | 71.9% | 20 of 30 | 59.7% | 82.0% |
 | + stronger augmentation | 74.4% | 20 of 30 | 61.3% | 83.5% |
-| + class balancing (picked) | 74.8% | 23 of 30 | 59.8% | 84.1% |
+| + class balancing (`fine_tuned.pt`, picked and served) | 74.8% | 23 of 30 | 59.8% | 84.1% |
 
 - **Small gains at best.** Picking a version within each fifth of the 657 items
-  scores 60.1% there. The change from the served model was between -1.7 and +4.4
+  scores 60.1% there. The change from `real_world.pt` was between -1.7 and +4.4
   points (95% interval), so it may be zero.
 - **Training more blocks did nothing alone.** In four of six runs the best epoch
   was the starting point. Other learning rates weren't tried.
@@ -112,7 +121,7 @@ check the terms before any commercial use.
 named `file`:
 
     curl -F file=@tests/fixtures/cardboard.jpg http://127.0.0.1:8000/predict
-    {"label":"cardboard","confidence":0.548}
+    {"label":"cardboard","confidence":0.9998}
 
 On Windows PowerShell, type `curl.exe` instead of `curl`. Unreadable files get a
 400 error and oversized ones a 413.
@@ -168,4 +177,4 @@ machine, so the numbers are lower than a separate client would see.
 To score your own photos, sort them into `own_photos/<class>/` as .jpg or .png
 (the folder is ignored by git), then run:
 
-    python -m train.train --own-photos own_photos --weights models/real_world.pt
+    python -m train.train --own-photos own_photos --weights models/fine_tuned.pt
