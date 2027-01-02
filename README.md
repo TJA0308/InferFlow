@@ -72,6 +72,34 @@ one labelled item each. None of these photos were taken for this project.
 - 30 items are too few to tell 17 from 20 apart. The 657 items are the better
   evidence, though their labels weren't checked by hand.
 
+### Three more ideas, same network size
+
+Each row adds one idea to the row above. The winner was picked on validation
+photos only.
+
+| Version | Validation | 30-item list | 657 other items | TrashNet test |
+|---|---|---|---|---|
+| Last layer only (served) | 71.9% | 20 of 30 | 58.8% | 82.0% |
+| + training the last four blocks | 71.9% | 20 of 30 | 59.7% | 82.0% |
+| + stronger augmentation | 74.4% | 20 of 30 | 61.3% | 83.5% |
+| + class balancing (picked) | 74.8% | 23 of 30 | 59.8% | 84.1% |
+
+- **Small gains at best.** Picking a version within each fifth of the 657 items
+  scores 60.1% there. The change from the served model was between -1.7 and +4.4
+  points (95% interval), so it may be zero.
+- **Training more blocks did nothing alone.** In four of six runs the best epoch
+  was the starting point. Other learning rates weren't tried.
+- **Augmentation raised the validation score in all six runs.** Balancing added
+  little: it raised the score in four runs and lowered it in two.
+- **Paper and glass stayed weak on litter.** With all three ideas, recall on paper
+  went from 36% to 30% and on glass from 53% to 47%, while trash rose from 40% to
+  51%.
+
+`python -m train.fine_tune` repeats this (about 1.5 hours on 4 cores), and
+[`accuracy_round.json`](results/real_world/accuracy_round.json) has every number.
+
+### Data and terms
+
 `python -m train.real_world` repeats this (about 3 GB of downloads), and
 [`results.json`](results/real_world/results.json) has every number. The photos
 aren't in this repo. RealWaste's own page says CC BY-NC-SA 4.0 while its

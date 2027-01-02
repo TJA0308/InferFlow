@@ -45,6 +45,7 @@ REALWASTE_COUNTS = {
 OUT = Path("results/real_world")
 WEIGHTS = Path("models/real_world.pt")
 WEIGHT_DECAYS = [0.1, 1.0]
+FOLDS = 5
 
 # TACO's names mapped to our classes. Chip bags, wrappers, tissues and dirty cups
 # count as trash, as in TrashNet. Names that fit no single class are left out.
@@ -160,6 +161,7 @@ class Photos:
     """Features of a set of photos, with their labels."""
 
     def __init__(self, model, transform, paths, labels):
+        self.paths = paths
         self.pooled, x = backbone_features(model, transform, paths)
         _, flipped = backbone_features(model, transform, paths, flip=True)
         self.x, self.flipped = x.clone(), flipped.clone()
@@ -189,60 +191,86 @@ def taco_part(taco: Photos, image: np.ndarray, idx: np.ndarray):
     return taco, idx[~held], idx[held]
 
 
-def main() -> None:
-    root = Path("data")
+class Setup:
+    """The photos, their splits and the two tests, shared with train/fine_tune.py."""
+
+    trashnet: Photos
+    realwaste: Photos
+    taco: Photos
+    trashnet_split: list[np.ndarray]  # train, validation and test indices
+    realwaste_split: list[np.ndarray]
+    items: list[dict]
+    image: np.ndarray  # which photo each TACO item was cropped from
+    shots: np.ndarray
+    wide: np.ndarray
+    lookalike: np.ndarray  # wide items too similar to a shot-list item to train on
+    fold: np.ndarray  # which fifth each wide item is scored in
+
+
+def prepare(root: Path = Path("data")) -> Setup:
+    s = Setup()
     trashnet_dir = data.download(root)
     files, trashnet_labels = zip(*data.list_images(trashnet_dir))
     print("Downloading RealWaste and TACO if needed...")
     realwaste_paths, realwaste_labels = load_realwaste(root / "realwaste")
-    items = load_taco(root / "taco")
+    s.items = items = load_taco(root / "taco")
 
     print("Computing features...")
     build, weights = ARCHS["large"]
     model, transform = build(weights=weights), weights.transforms()
-    trashnet = Photos(model, transform, [trashnet_dir / f for f in files], trashnet_labels)
-    realwaste = Photos(model, transform, realwaste_paths, realwaste_labels)
-    taco = Photos(model, transform, [i["path"] for i in items], [i["label"] for i in items])
+    s.trashnet = Photos(model, transform, [trashnet_dir / f for f in files], trashnet_labels)
+    s.realwaste = Photos(model, transform, realwaste_paths, realwaste_labels)
+    s.taco = Photos(model, transform, [i["path"] for i in items], [i["label"] for i in items])
 
     def split(photos, labels):
         groups = data.group_similar(photos.pooled.numpy(), list(labels), GROUP_THRESHOLD)
         splits = np.array(data.split_by_group(list(labels), groups))
         return [np.flatnonzero(splits == s) for s in data.SPLITS]
 
-    tn_train, tn_val, tn_test = split(trashnet, trashnet_labels)
-    rw_train, rw_val, rw_test = split(realwaste, realwaste_labels)
-    both = [(trashnet, tn_train, tn_val), (realwaste, rw_train, rw_val)]
+    s.trashnet_split = split(s.trashnet, trashnet_labels)
+    s.realwaste_split = split(s.realwaste, realwaste_labels)
 
     n_shots = sum(len(group) for group in SHOT_LIST.values())
-    shots, wide = np.arange(n_shots), np.arange(n_shots, len(items))
-    image = np.array([i["image"] for i in items])
+    s.shots, s.wide = np.arange(n_shots), np.arange(n_shots, len(items))
+    s.image = np.array([i["image"] for i in items])
     batch = np.array([i["batch"] for i in items])
 
     # Photos that look like a shot-list item must not be trained on.
-    unit = torch.nn.functional.normalize(taco.pooled, dim=1).numpy()
-    lookalike = (unit[wide] @ unit[shots].T).max(axis=1) >= GROUP_THRESHOLD
+    unit = torch.nn.functional.normalize(s.taco.pooled, dim=1).numpy()
+    s.lookalike = (unit[s.wide] @ unit[s.shots].T).max(axis=1) >= GROUP_THRESHOLD
+
+    fold_of: dict[str, int] = {}
+    sizes = [0] * FOLDS
+    for name, count in Counter(batch[s.wide]).most_common():
+        fold_of[name] = int(np.argmin(sizes))
+        sizes[fold_of[name]] += count
+    s.fold = np.array([fold_of[b] for b in batch[s.wide]])
+    return s
+
+
+def main() -> None:
+    s = prepare()
+    trashnet, realwaste, taco, items = s.trashnet, s.realwaste, s.taco, s.items
+    image, shots, wide, fold = s.image, s.shots, s.wide, s.fold
+    tn_train, tn_val, tn_test = s.trashnet_split
+    rw_train, rw_val, rw_test = s.realwaste_split
+    both = [(trashnet, tn_train, tn_val), (realwaste, rw_train, rw_val)]
 
     heads = {
         "trashnet": Classifier(Path("models/trash.pt")).network.classifier[-1],
         "+ realwaste": fit(both),
-        "+ realwaste + taco": fit([*both, taco_part(taco, image, wide[~lookalike])]),
+        "+ realwaste + taco": fit([*both, taco_part(taco, image, wide[~s.lookalike])]),
     }
     wide_predictions = {n: predict(h, taco, wide) for n, h in heads.items()}
-    fold_of: dict[str, int] = {}
-    sizes = [0] * 5
-    for name, count in Counter(batch[wide]).most_common():
-        fold_of[name] = int(np.argmin(sizes))
-        sizes[fold_of[name]] += count
-    fold = np.array([fold_of[b] for b in batch[wide]])
-    for k in range(5):
+    for k in range(FOLDS):
         head = fit([*both, taco_part(taco, image, wide[fold != k])])
         wide_predictions["+ realwaste + taco"][fold == k] = predict(head, taco, wide[fold == k])
 
     truth = taco.y.numpy()
     results: dict = {
-        "shot_list_items": n_shots,
+        "shot_list_items": len(shots),
         "wide_items": len(wide),
-        "lookalikes_left_out_of_training": int(lookalike.sum()),
+        "lookalikes_left_out_of_training": int(s.lookalike.sum()),
         "models": {},
     }
     before = wide_predictions["trashnet"] == truth[wide]
@@ -285,6 +313,7 @@ def main() -> None:
         for i in shots
     ]
     # Saved for serving: the last version, as scored on the shot list.
+    model = ARCHS["large"][0](weights=ARCHS["large"][1])
     model.classifier[-1] = heads["+ realwaste + taco"]
     torch.save(
         {"arch": "large", "classes": data.CLASSES, "state_dict": model.state_dict()}, WEIGHTS
@@ -293,7 +322,7 @@ def main() -> None:
     (OUT / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
     for name, r in results["models"].items():
-        print(f"{name:<20} shot list {r['shot_list_correct']}/{n_shots}, wide "
+        print(f"{name:<20} shot list {r['shot_list_correct']}/{len(shots)}, wide "
               f"{r['wide_accuracy']:.1%}, TrashNet test {r['trashnet_test_accuracy']:.1%}, "
               f"RealWaste test {r['realwaste_test_accuracy']:.1%}")
     print(f"\nSaved {WEIGHTS} and {OUT}/results.json")
